@@ -1,0 +1,12 @@
+# ml: machine learning (PyTorch uses the Mac GPU via device="mps")
+numpy
+pandas
+polars
+scipy
+matplotlib
+seaborn
+scikit-learn
+torch
+torchvision
+tqdm
+jupyterlab

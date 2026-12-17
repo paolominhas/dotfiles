@@ -1,0 +1,43 @@
+#!/bin/zsh
+# mkenvs: build the shared Python environments in ~/.venvs from ~/dotfiles/python-envs/*.txt
+# The lightweight replacement for conda environments.
+#
+#   mkenvs              build every env that doesn't exist yet
+#   mkenvs data         (re)build just one
+#   mkenvs --list       show available env definitions
+#
+# Then:  workon data    (activate)   |   deactivate
+# Each env is also registered as a Jupyter kernel, so JupyterLab can pick it.
+# uv hard-links packages from one shared cache, so numpy in five envs costs disk space once.
+
+set -e
+ENVDIR="$HOME/.venvs"
+DEFS="${DOTFILES:-$HOME/dotfiles}/python-envs"
+PY="3.13"
+
+if [[ "$1" == "--list" ]]; then
+  for d in "$DEFS"/*.txt; do print "${d:t:r}  —  $(head -1 "$d" | sed 's/^# *//')"; done
+  exit 0
+fi
+
+build() {
+  local name="$1" req="$DEFS/$1.txt"
+  [[ -f "$req" ]] || { print "No definition: $req"; exit 1; }
+  print "==> $name"
+  rm -rf "$ENVDIR/$name"
+  uv venv --quiet --python "$PY" "$ENVDIR/$name"
+  uv pip install --quiet --python "$ENVDIR/$name/bin/python" -r "$req" ipykernel
+  "$ENVDIR/$name/bin/python" -m ipykernel install --user --name "$name" --display-name "Python ($name)" >/dev/null
+  print "    done: workon $name"
+}
+
+mkdir -p "$ENVDIR"
+if [[ -n "$1" ]]; then
+  build "$1"
+else
+  for d in "$DEFS"/*.txt; do
+    n="${d:t:r}"
+    [[ -d "$ENVDIR/$n" ]] && { print "skip $n (exists; run 'mkenvs $n' to rebuild)"; continue; }
+    build "$n"
+  done
+fi

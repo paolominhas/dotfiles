@@ -1,0 +1,9 @@
+Diagnostics:
+  UnusedIncludes: Strict
+  ClangTidy:
+    Add: [bugprone-*, performance-*, modernize-*, readability-identifier-naming]
+    Remove: [modernize-use-trailing-return-type, bugprone-easily-swappable-parameters]
+InlayHints:
+  Enabled: true
+  ParameterNames: true
+  DeducedTypes: true

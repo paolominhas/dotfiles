@@ -1,0 +1,53 @@
+#!/bin/zsh
+# new: start a project in the right place with the right setup, then open it in Neovim.
+#
+#   new cpp   <name>            C++20 CMake project   -> ~/code/cpp/<name>
+#   new c     <name>            C17 CMake project     -> ~/code/cpp/<name>
+#   new py    <name> [area]     uv Python project     -> ~/code/<area>/<name>  (area: quant|ml|physics|sandbox, default sandbox)
+#   new astro <name>            Astro site            -> ~/code/web/<name>
+#
+# Every project gets: git init, a .gitignore, a README, and opens in nvim.
+
+set -e
+TEMPLATES="${DOTFILES:-$HOME/dotfiles}/templates"
+kind="$1"; name="$2"; area="${3:-sandbox}"
+
+usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+[[ -z "$kind" || -z "$name" ]] && usage
+
+case "$kind" in
+  cpp|c)
+    dir="$HOME/code/cpp/$name"
+    [[ -e "$dir" ]] && { print "Exists: $dir"; exit 1; }
+    mkdir -p "$dir"
+    cp -R "$TEMPLATES/$kind/." "$dir/"
+    cd "$dir"
+    # put the project name into CMakeLists.txt
+    sed -i '' "s/PROJECT_NAME/$name/g" CMakeLists.txt 2>/dev/null || sed -i "s/PROJECT_NAME/$name/g" CMakeLists.txt
+    git init -q
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON >/dev/null
+    ln -sf build/compile_commands.json compile_commands.json   # lets clangd understand the project
+    print "Created $dir   (<leader>m build, <leader>r run, ctest --test-dir build for tests)"
+    ;;
+  py)
+    dir="$HOME/code/$area/$name"
+    [[ -e "$dir" ]] && { print "Exists: $dir"; exit 1; }
+    mkdir -p "${dir:h}"
+    uv init -q --python 3.13 "$dir"
+    cd "$dir"
+    uv add -q --dev pytest ipykernel
+    print "Created $dir   (uv add <pkg> to add packages, uv run <file> to run)"
+    ;;
+  astro)
+    mkdir -p "$HOME/code/web"
+    cd "$HOME/code/web"
+    pnpm create astro@latest "$name"
+    cd "$name"
+    [[ -d .git ]] || git init -q
+    print "Created $HOME/code/web/$name   (pnpm dev to run)"
+    ;;
+  *) usage ;;
+esac
+
+[[ -f README.md ]] || print "# $name\n" > README.md
+nvim .

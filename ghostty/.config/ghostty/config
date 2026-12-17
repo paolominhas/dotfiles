@@ -1,0 +1,24 @@
+# Ghostty config. Reload with Cmd+Shift+,   All options: `ghostty +show-config --default --docs`
+# Theme list: `ghostty +list-themes`
+
+theme = dark:Catppuccin Mocha,light:Catppuccin Latte
+font-family = JetBrainsMono Nerd Font
+font-size = 14
+
+window-padding-x = 10
+window-padding-y = 6
+window-save-state = always
+macos-titlebar-style = tabs
+macos-option-as-alt = true
+copy-on-select = clipboard
+mouse-hide-while-typing = true
+cursor-style-blink = false
+
+# Drop-down terminal from anywhere (macOS asks for Accessibility permission the first time)
+keybind = global:ctrl+grave_accent=toggle_quick_terminal
+
+# Splits: Cmd+D right, Cmd+Shift+D down (defaults). Move between splits vim-style:
+keybind = cmd+ctrl+h=goto_split:left
+keybind = cmd+ctrl+j=goto_split:bottom
+keybind = cmd+ctrl+k=goto_split:top
+keybind = cmd+ctrl+l=goto_split:right

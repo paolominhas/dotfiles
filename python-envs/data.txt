@@ -1,0 +1,12 @@
+# data: general data analysis + learning SQL (DuckDB in notebooks via %sql)
+numpy
+pandas
+polars
+pyarrow
+scipy
+matplotlib
+seaborn
+duckdb
+jupysql
+sqlalchemy
+jupyterlab

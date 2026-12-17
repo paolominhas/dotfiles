@@ -1,0 +1,15 @@
+# quant: time series, statistics, backtesting research
+numpy
+pandas
+polars
+pyarrow
+scipy
+statsmodels
+arch
+scikit-learn
+numba
+duckdb
+yfinance
+matplotlib
+seaborn
+jupyterlab

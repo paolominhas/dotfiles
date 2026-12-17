@@ -1,0 +1,10 @@
+# daml: rebuild of the Edinburgh DAML course environment (classic scientific Python + ML + fitting)
+numpy
+scipy
+pandas
+matplotlib
+seaborn
+scikit-learn
+iminuit
+torch
+jupyterlab

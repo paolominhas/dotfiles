@@ -1,0 +1,95 @@
+#!/bin/zsh
+# sort-downloads: file everything in ~/Downloads into folders by type.
+#
+#   sort-downloads            sort now
+#   sort-downloads --dry-run  show what would move, move nothing
+#   sort-downloads --wait     wait 20 s first (used by the background agent, lets downloads finish)
+#
+# Rules:
+#   arXiv-style PDFs (2401.12345v2.pdf)  -> Papers/
+#   other PDFs                           -> PDFs/
+#   images, docs, data, archives, installers, code, audio, video -> their own folders
+#   anything else                        -> Other/
+#   Files sitting in a category folder > 60 days move to _Archive/YYYY-MM/<category>/
+#   Never deletes anything. Skips hidden files, folders, and downloads still in progress.
+
+setopt NULL_GLOB EXTENDED_GLOB
+zmodload -F zsh/stat b:zstat
+
+DL="${SORT_DOWNLOADS_DIR:-$HOME/Downloads}"
+ARCHIVE_DAYS=60
+MIN_AGE_SECONDS=20
+LOG="$HOME/Library/Logs/sort-downloads.log"
+DRY=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY=1 ;;
+    --wait)    sleep 20 ;;
+  esac
+done
+
+mkdir -p "${LOG:h}"
+log() { print -r -- "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"; [[ -t 1 ]] && print -r -- "$*"; }
+
+category_for() {
+  local name="$1" ext="${1:e:l}"
+  if [[ "$ext" == pdf && "${name:l}" == [0-9](#c4).[0-9](#c4,5)(v[0-9]##|).pdf ]]; then
+    print Papers; return
+  fi
+  case "$ext" in
+    pdf)                                         print PDFs ;;
+    png|jpg|jpeg|gif|webp|heic|heif|svg|tif|tiff|bmp|avif) print Images ;;
+    doc|docx|odt|rtf|txt|md|pages|tex|bib|ppt|pptx|key|odp|epub) print Documents ;;
+    csv|tsv|xls|xlsx|ods|numbers|json|parquet|feather|db|sqlite|duckdb|sql|h5|hdf5|npy|npz|root) print Data ;;
+    zip|tar|gz|tgz|bz2|xz|7z|rar|zst)            print Archives ;;
+    dmg|pkg|mpkg)                                print Installers ;;
+    py|ipynb|c|h|cpp|hpp|cc|js|ts|astro|html|css|sh|zsh|lua|toml|yaml|yml) print Code ;;
+    mp3|wav|flac|m4a|aiff|aif|ogg|mid|midi|logicx) print Audio ;;
+    mp4|mov|mkv|webm|avi|m4v)                    print Video ;;
+    *)                                           print Other ;;
+  esac
+}
+
+# Move without overwriting: report.pdf -> report-1.pdf, report-2.pdf ...
+safe_move() {
+  local src="$1" dir="$2"
+  local base="${src:t}" dest="$dir/${src:t}" n=1
+  while [[ -e "$dest" ]]; do
+    if [[ -n "${base:e}" ]]; then dest="$dir/${base:r}-$n.${base:e}"; else dest="$dir/$base-$n"; fi
+    (( n++ ))
+  done
+  if (( DRY )); then
+    print -r -- "would move: ${src:t} -> ${dest#$DL/}"
+  else
+    mkdir -p "$dir" && mv -n -- "$src" "$dest" && log "moved ${src:t} -> ${dest#$DL/}"
+  fi
+}
+
+now=$(date +%s)
+moved=0
+
+# 1. Sort loose files at the top level of Downloads
+for f in "$DL"/*(.N); do
+  name="${f:t}"
+  [[ "$name" == .* ]] && continue
+  case "${name:e:l}" in crdownload|download|part|partial|tmp) continue ;; esac
+  mtime=$(zstat +mtime -- "$f") || continue
+  (( now - mtime < MIN_AGE_SECONDS )) && continue
+  safe_move "$f" "$DL/$(category_for "$name")"
+  (( moved++ ))
+done
+
+# 2. Archive old files out of the category folders
+cutoff=$(( now - ARCHIVE_DAYS * 86400 ))
+for cat in Papers PDFs Images Documents Data Archives Installers Code Audio Video Other; do
+  for f in "$DL/$cat"/*(.N); do
+    mtime=$(zstat +mtime -- "$f") || continue
+    if (( mtime < cutoff )); then
+      safe_move "$f" "$DL/_Archive/$(date -r "$mtime" +%Y-%m 2>/dev/null || date -d "@$mtime" +%Y-%m)/$cat"
+    fi
+  done
+done
+
+[[ -t 1 ]] && print "sort-downloads: $moved file(s) sorted in $DL"
+exit 0

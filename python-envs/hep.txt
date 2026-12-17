@@ -1,0 +1,11 @@
+# hep: particle physics analysis without ROOT (uproot reads .root files directly)
+numpy
+scipy
+matplotlib
+uproot
+awkward
+hist
+mplhep
+iminuit
+vector
+jupyterlab
