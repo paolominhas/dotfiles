@@ -1,5 +1,7 @@
 # ~/.zshrc: interactive shell config. Kept short; aliases/functions live in ~/.config/zsh/.
 
+ulimit -n 8192
+
 export EDITOR=nvim
 export VISUAL=nvim
 export PATH="$HOME/.local/bin:$PATH"     # your own scripts (new, sort-downloads, mkenvs)

@@ -30,6 +30,7 @@ return {
     "echasnovski/mini.nvim",
     config = function()
       require("mini.icons").setup()
+      MiniIcons.mock_nvim_web_devicons()
       require("mini.statusline").setup()
       require("mini.ai").setup({ n_lines = 500 })   -- better text objects: va) yinq ci'
       require("mini.surround").setup()               -- sa (add) sd (delete) sr (replace) surroundings
