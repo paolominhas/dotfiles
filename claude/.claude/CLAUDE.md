@@ -1,0 +1,5 @@
+- British English in comments and docs.
+- Python: uv only (uv add / uv run). Never pip install.
+- JS: pnpm, not npm.
+- C++: build `cmake --build build`, test `ctest --test-dir build`.
+- Never commit or push. I review and commit myself.

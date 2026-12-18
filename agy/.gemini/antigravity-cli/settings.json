@@ -1,0 +1,21 @@
+{
+  "enableTerminalSandbox": true,
+  "permissions": {
+    "allow": [
+      "command(git status)",
+      "command(git diff)"
+    ],
+    "deny": [
+      "read_file(/Users/paolo/.ssh)",
+      "write_file(/Users/paolo/.ssh)",
+      "read_file(/Users/paolo/.aws)",
+      "command(sudo)",
+      "command(git push)",
+      "command(rm -rf)"
+    ]
+  },
+  "trustedWorkspaces": [
+    "/Users/paolo",
+    "/Users/paolo/Code"
+  ]
+}

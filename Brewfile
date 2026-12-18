@@ -50,3 +50,4 @@ cask "font-jetbrains-mono-nerd-font"
 # brew "mas"
 # mas "Logic Pro", id: 634148309
 # mas "Final Cut Pro", id: 424389933
+cask "selfcontrol"

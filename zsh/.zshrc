@@ -30,3 +30,7 @@ export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 
 for f in ~/.config/zsh/*.zsh(N); do source "$f"; done
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/paolo/.local/bin:$PATH"
